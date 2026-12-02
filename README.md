@@ -26,7 +26,7 @@ CareerPath AI is a full-stack, AI-powered career mentor built specifically for B
 
 ### Key Design Decisions
 - **Zero-Build Vanilla Frontend (`frontend/`)**: Plain HTML5, CSS3, and ES6+ JavaScript modules with centralized API configuration (`frontend/config.js`), Lucide Icons, and Chart.js.
-- **Serverless FastAPI Backend (`backend/`)**: Designed for Vercel Python runtime (`backend/api/index.py` + `backend/vercel.json`) with `NullPool` on serverless invocations, strict Pydantic v2 validation, sliding-window rate limiting on AI/auth routes, and request size limits.
+- **Serverless FastAPI Backend (`backend/`)**: Designed for Vercel's zero-config Python/FastAPI runtime (`backend/main.py` exporting `app`) with `NullPool` on serverless invocations, strict Pydantic v2 validation, sliding-window rate limiting on AI/auth routes, and request size limits.
 - **Security**: Passwords hashed with `bcrypt` (`rounds=12`). Authentication uses `HttpOnly`, `SameSite` JWT cookies paired with stateless CSRF token validation (`X-CSRF-Token`) so sensitive JWTs are never stored in `localStorage`.
 - **Database (`Neon PostgreSQL`)**: SQLite is explicitly rejected by `app/config.py`. All users, profiles, career paths, versioned roadmaps, milestone progress, saved projects, and chat history persist in Neon PostgreSQL via SQLAlchemy 2.x + Psycopg 3 + Alembic.
 - **Structured Gemini AI (`backend/app/services/gemini_service.py`)**: All Gemini calls happen strictly on the backend using `google-genai` with JSON schema output, safe JSON extraction, Pydantic validation, and automatic retry on malformed output.
@@ -46,8 +46,6 @@ CareerGuide/
 │   │   ├── env.py
 │   │   ├── script.py.mako
 │   │   └── versions/001_initial_schema.py
-│   ├── api/
-│   │   └── index.py               # Vercel serverless entrypoint
 │   ├── app/
 │   │   ├── config.py              # Env loading & Neon URL normalization
 │   │   ├── database.py            # SQLAlchemy 2.x engine & session factory
@@ -68,9 +66,8 @@ CareerGuide/
 │   │   │   └── system.py
 │   │   └── services/
 │   │       └── gemini_service.py  # Dedicated Gemini integration
-│   ├── main.py                    # Local Uvicorn entrypoint
+│   ├── main.py                    # Vercel zero-config & local Uvicorn entrypoint
 │   ├── requirements.txt
-│   ├── vercel.json
 │   └── tests/
 │       ├── conftest.py
 │       ├── test_ai_and_roadmaps.py
