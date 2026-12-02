@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In or Register — CareerPath AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-aside">
+      <div>
+        <a href="/index.html" class="brand-logo" style="color: #fff;">
+          <span class="brand-mark"><i data-lucide="sparkles" width="18" height="18"></i></span>
+          <span>CareerPath AI</span>
+        </a>
+      </div>
+      <div>
+        <span class="badge" style="background: rgba(99,102,241,0.22); color: #c7d2fe; margin-bottom: 1rem;">
+          B.Tech Career Mentor
+        </span>
+        <h1 style="font-size: 2.2rem; color: #fff; margin-bottom: 1rem;">
+          Turn B.Tech Uncertainty into a Semester-by-Semester Plan.
+        </h1>
+        <p style="color: #cbd5e1; font-size: 1rem;">
+          Sign in to access your personalized Gemini career roadmap, track completed milestones, explore curated projects, and chat with your AI mentor.
+        </p>
+      </div>
+      <div style="font-size: 0.85rem; color: #94a3b8;">
+        Your progress and roadmaps are securely stored in PostgreSQL under your private student account.
+      </div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <div style="margin-bottom: 1.25rem;">
+          <a href="/index.html" style="font-size: 0.85rem; color: var(--brand-primary); font-weight: 600;">← Back to Home</a>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="tab-login" data-mode="login">Sign In</button>
+          <button type="button" class="auth-tab" id="tab-register" data-mode="register">Create Account</button>
+        </div>
+
+        <div id="auth-alert" class="alert alert-error hidden"></div>
+
+        <!-- Login Form -->
+        <form id="login-form">
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email Address</label>
+            <input class="form-control" type="email" id="login-email" required placeholder="you@college.edu" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <input class="form-control" type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;" id="login-submit-btn">
+            Sign In to Workspace
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="hidden">
+          <div class="form-group">
+            <label class="form-label" for="reg-name">Full Name</label>
+            <input class="form-control" type="text" id="reg-name" required minlength="2" placeholder="Aarav Sharma" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Email Address</label>
+            <input class="form-control" type="email" id="reg-email" required placeholder="aarav@college.edu" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Password</label>
+            <input class="form-control" type="password" id="reg-password" required minlength="8" placeholder="Min 8 chars, include letters &amp; numbers" autocomplete="new-password" />
+            <span class="form-hint">Must be at least 8 characters and include at least one letter and one number.</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-confirm">Confirm Password</label>
+            <input class="form-control" type="password" id="reg-confirm" required placeholder="Re-enter your password" autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;" id="reg-submit-btn">
+            Create Account &amp; Start Onboarding
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="/config.js"></script>
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>

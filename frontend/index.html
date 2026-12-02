@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerPath AI — Personalized Career Mentor for B.Tech Students</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="landing-body">
+  <!-- Navigation Bar -->
+  <header class="site-nav">
+    <div class="container site-nav-inner">
+      <a href="/index.html" class="brand-logo">
+        <span class="brand-mark"><i data-lucide="sparkles" width="18" height="18"></i></span>
+        <span>CareerPath AI</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#explore-paths">Career Paths</a>
+        <a href="#features">Features</a>
+        <a href="#example-preview">Example Roadmap</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="/auth.html" class="btn btn-ghost btn-sm" id="nav-login-link">Sign In</a>
+        <a href="/auth.html?mode=register" class="btn btn-primary btn-sm" id="nav-cta-link">
+          Build My Career Roadmap
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-pill">
+          <i data-lucide="cpu" width="14" height="14"></i>
+          <span>Powered by Google Gemini AI · Built for B.Tech Students</span>
+        </div>
+        <h1 class="hero-title">Your Engineering Journey. Your Career. Your Roadmap.</h1>
+        <p class="hero-subtitle">
+          Confused about what to do after entering B.Tech? Let AI help you discover your career path, master the right skills, and build projects that prepare you for your future.
+        </p>
+        <div class="hero-cta-group">
+          <a href="/auth.html?mode=register" class="btn btn-primary btn-lg">
+            <i data-lucide="wand-2" width="18" height="18"></i>
+            Generate My Roadmap
+          </a>
+          <a href="#explore-paths" class="btn hero-cta-secondary btn-lg">
+            <i data-lucide="compass" width="18" height="18"></i>
+            Explore Career Paths
+          </a>
+        </div>
+        <div class="hero-trust-row">
+          <span class="hero-trust-item"><i data-lucide="check-circle-2" width="16" height="16"></i> Beginner-friendly from Semester 1</span>
+          <span class="hero-trust-item"><i data-lucide="check-circle-2" width="16" height="16"></i> Supports Software, Data &amp; GATE</span>
+          <span class="hero-trust-item"><i data-lucide="check-circle-2" width="16" height="16"></i> Saved Progress &amp; AI Mentor</span>
+        </div>
+      </div>
+
+      <div class="hero-preview-card" aria-label="Illustrative Career Roadmap Preview">
+        <div class="preview-header">
+          <div>
+            <div style="font-size: 0.78rem; color: #94a3b8;">SAMPLE PERSONALIZED PLAN</div>
+            <div style="font-weight: 700; font-size: 1.05rem; color: #fff;">Python Developer · First Year CSE</div>
+          </div>
+          <span class="badge" style="background: rgba(16,185,129,0.18); color: #6ee7b7;">8 Semesters</span>
+        </div>
+        <div class="preview-step">
+          <div class="preview-step-num">S1</div>
+          <div>
+            <div style="font-weight: 600; font-size: 0.92rem; color: #f8fafc;">Programming Fundamentals &amp; Problem Solving</div>
+            <div style="font-size: 0.8rem; color: #94a3b8;">Primary Language: Python · Variables, loops, functions, CLI practice</div>
+          </div>
+        </div>
+        <div class="preview-step">
+          <div class="preview-step-num">S2</div>
+          <div>
+            <div style="font-weight: 600; font-size: 0.92rem; color: #f8fafc;">Data Structures &amp; First Practical Project</div>
+            <div style="font-size: 0.8rem; color: #94a3b8;">Arrays, hash maps, Git &amp; GitHub, Student Expense Tracker</div>
+          </div>
+        </div>
+        <div class="preview-step">
+          <div class="preview-step-num">S4</div>
+          <div>
+            <div style="font-weight: 600; font-size: 0.92rem; color: #f8fafc;">APIs, PostgreSQL &amp; Portfolio Readiness</div>
+            <div style="font-size: 0.8rem; color: #94a3b8;">FastAPI REST services, SQL modeling, automated Pytest suite</div>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem; font-size: 0.82rem; color: #c7d2fe;">
+          <span>Includes 5+ Projects · Weekly Schedule · Interview Prep</span>
+          <a href="#example-preview" style="color: #818cf8; font-weight: 600;">See details →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">How It Works</div>
+        <h2 class="section-title">From First-Year Confusion to Clear Execution</h2>
+        <p class="section-desc">No generic advice. Tell CareerPath AI where you are starting from, and get a concrete semester-by-semester plan.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <div class="feature-icon-box"><i data-lucide="user-plus" width="22" height="22"></i></div>
+          <h3>1. Share Your Profile</h3>
+          <p style="color: var(--text-secondary); font-size: 0.92rem;">Select your B.Tech branch, semester, coding background (even Complete Beginner), and weekly hours.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box"><i data-lucide="compass" width="22" height="22"></i></div>
+          <h3>2. Choose a Career Goal</h3>
+          <p style="color: var(--text-secondary); font-size: 0.92rem;">Pick from 28 focused tracks across Software Engineering, Data &amp; AI, GATE, Emerging Tech, or Higher Studies.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box"><i data-lucide="sparkles" width="22" height="22"></i></div>
+          <h3>3. Gemini AI Analysis</h3>
+          <p style="color: var(--text-secondary); font-size: 0.92rem;">Our backend Gemini engine creates your primary language plan, semester stages, projects, and weekly schedule.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box"><i data-lucide="check-square" width="22" height="22"></i></div>
+          <h3>4. Track &amp; Adapt</h3>
+          <p style="color: var(--text-secondary); font-size: 0.92rem;">Check off milestones, save projects, compare paths, and ask the AI Mentor doubts anytime.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Explore Career Paths -->
+  <section class="section section-subtle" id="explore-paths">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Explore Career Paths</div>
+        <h2 class="section-title">Five Engineering Tracks. Twenty-Eight Focused Roadmaps.</h2>
+        <p class="section-desc">Explore categories below and click any subcategory to inspect required skills or start building your personalized roadmap.</p>
+      </div>
+      <div id="landing-categories-grid" class="grid-3">
+        <!-- Populated dynamically by landing.js -->
+      </div>
+      <div style="text-align: center; margin-top: 2.25rem;">
+        <a href="/careers.html" class="btn btn-secondary btn-lg">
+          <i data-lucide="search" width="18" height="18"></i>
+          Open Full Career Explorer
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why CareerPath AI & Key Features -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Why CareerPath AI</div>
+        <h2 class="section-title">Built Specifically for Engineering College Reality</h2>
+        <p class="section-desc">Most students waste their first two years jumping between random tutorials. CareerPath AI gives you sequence, depth, and accountability.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="feature-icon-box"><i data-lucide="code-2" width="22" height="22"></i></div>
+          <h3>One Focused Primary Language</h3>
+          <p style="color: var(--text-secondary); font-size: 0.93rem;">Instead of telling you to learn five languages at once, Gemini recommends the right first language and explains what comes next.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box"><i data-lucide="graduation-cap" width="22" height="22"></i></div>
+          <h3>Branch-Aware GATE Guidance</h3>
+          <p style="color: var(--text-secondary); font-size: 0.93rem;">Targeting GATE CSE, ECE, EEE, Mechanical, or Civil? Your roadmap prioritizes core branch subjects and Engineering Math.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box"><i data-lucide="folder-git-2" width="22" height="22"></i></div>
+          <h3>Progressive Project Blueprints</h3>
+          <p style="color: var(--text-secondary); font-size: 0.93rem;">Get 5+ career-relevant projects from Beginner to Advanced with problem statements, tech stacks, and implementation steps.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box"><i data-lucide="calendar-clock" width="22" height="22"></i></div>
+          <h3>Realistic Weekly Schedule</h3>
+          <p style="color: var(--text-secondary); font-size: 0.93rem;">Balances your exact weekly hours across concept learning, coding practice, project building, and revision alongside college classes.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box"><i data-lucide="scale" width="22" height="22"></i></div>
+          <h3>AI Career Comparison</h3>
+          <p style="color: var(--text-secondary); font-size: 0.93rem;">Torn between Python Developer and Data Analyst? Compare skills, subjects, and learning sequences tailored to your profile.</p>
+        </div>
+        <div class="card">
+          <div class="feature-icon-box"><i data-lucide="message-square-code" width="22" height="22"></i></div>
+          <h3>Context-Aware AI Mentor</h3>
+          <p style="color: var(--text-secondary); font-size: 0.93rem;">Ask doubts about DSA timing, summer breaks, or internships—the assistant knows your profile and active roadmap.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Example Roadmap Preview -->
+  <section class="section section-subtle" id="example-preview">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Example Roadmap Preview</div>
+        <h2 class="section-title">What Your Generated Roadmap Includes</h2>
+        <p class="section-desc">Illustrative preview of the structured sections saved to your account. Actual roadmaps adapt dynamically to your branch, semester, and experience.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <span class="badge">Illustrative Sample · Data Scientist</span>
+            <span class="badge badge-neutral">First Year · Complete Beginner</span>
+          </div>
+          <h3>Primary Stack &amp; Sequence</h3>
+          <p style="color: var(--text-secondary); font-size: 0.92rem;">
+            <strong>Primary Language: Python</strong> — Chosen for readability, strong data ecosystem (NumPy, Pandas, Scikit-learn), and gentle learning curve for beginners.
+          </p>
+          <ul style="color: var(--text-secondary); font-size: 0.9rem; padding-left: 1.2rem; margin-bottom: 0;">
+            <li><strong>First:</strong> Python syntax, loops, functions, problem solving, Git basics</li>
+            <li><strong>Next:</strong> SQL querying, Probability &amp; Statistics, Pandas data cleaning</li>
+            <li><strong>Later:</strong> Exploratory data analysis, supervised ML, end-to-end capstone API</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <span class="badge badge-success">Trackable Milestones</span>
+            <span class="badge badge-neutral">5+ Projects · Weekly Plan</span>
+          </div>
+          <h3>Internship &amp; Common Mistakes</h3>
+          <p style="color: var(--text-secondary); font-size: 0.92rem;">
+            Every roadmap highlights pitfalls to avoid (like skipping SQL or rushing into deep learning before Python/stats) plus a realistic weekly routine.
+          </p>
+          <div style="background: var(--bg-subtle); border-radius: var(--radius-sm); padding: 0.9rem; font-size: 0.86rem; color: var(--text-secondary);">
+            <strong>Note:</strong> Timelines and recommendations are personalized educational estimates to guide your preparation, not employment or exam outcome guarantees.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">FAQ</div>
+        <h2 class="section-title">Common Questions from B.Tech Students</h2>
+      </div>
+      <div class="faq-list" id="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>I have zero programming experience. Can I still use CareerPath AI?</span>
+            <i data-lucide="chevron-down" width="18" height="18"></i>
+          </button>
+          <div class="faq-answer">Yes! Selecting "Complete Beginner" instructs the AI to start from computer basics, logic building, and fundamental syntax rather than assuming prior coding knowledge.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>What if I am already in my 2nd, 3rd, or 4th year?</span>
+            <i data-lucide="chevron-down" width="18" height="18"></i>
+          </button>
+          <div class="faq-answer hidden">CareerPath AI adapts to your current semester and existing skills. It starts your roadmap from your current semester through Semester 8 instead of forcing you back to Semester 1.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>Can I change my roadmap later if my goals or hours change?</span>
+            <i data-lucide="chevron-down" width="18" height="18"></i>
+          </button>
+          <div class="faq-answer hidden">Yes. Use the AI Roadmap Modifier to request changes (for example, switching languages, adding GATE prep, or adjusting to 5 hours/week) while keeping your previous versions saved.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            <span>Are my roadmaps and completed milestones saved?</span>
+            <i data-lucide="chevron-down" width="18" height="18"></i>
+          </button>
+          <div class="faq-answer hidden">Every profile, generated roadmap version, completed milestone, saved project, and mentor conversation is securely persisted in PostgreSQL under your account.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA Banner -->
+  <section class="section" style="padding-top: 1rem;">
+    <div class="container">
+      <div class="card" style="background: linear-gradient(135deg, #0b1120, #1e1b4b); color: #fff; padding: 3rem 2rem; text-align: center; border: none;">
+        <h2 style="font-size: 2rem; color: #fff;">Ready to Plan Your B.Tech Journey with Clarity?</h2>
+        <p style="color: #cbd5e1; max-width: 600px; margin: 0.75rem auto 1.75rem;">Create your free student account, complete the 2-minute onboarding, and receive your personalized Gemini roadmap.</p>
+        <a href="/auth.html?mode=register" class="btn btn-primary btn-lg">
+          <i data-lucide="rocket" width="18" height="18"></i>
+          Build My Career Roadmap
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-row">
+        <div class="brand-logo" style="color: #fff;">
+          <span class="brand-mark"><i data-lucide="sparkles" width="18" height="18"></i></span>
+          <span>CareerPath AI</span>
+        </div>
+        <div style="display: flex; gap: 1.5rem; font-size: 0.9rem;">
+          <a href="/careers.html">Career Explorer</a>
+          <a href="/auth.html">Sign In</a>
+          <a href="/auth.html?mode=register">Get Started</a>
+        </div>
+      </div>
+      <div style="font-size: 0.84rem; color: #94a3b8;">
+        CareerPath AI provides structured educational guidance powered by Google Gemini. Timelines and suggestions are estimates, not career or placement guarantees.
+      </div>
+    </div>
+  </footer>
+
+  <script src="/config.js"></script>
+  <script type="module" src="/js/landing.js"></script>
+</body>
+</html>

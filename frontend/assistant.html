@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Career Mentor — CareerPath AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <aside id="app-sidebar" class="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-topbar" class="app-topbar"></header>
+      <main class="app-content">
+        <div class="page-header" style="margin-bottom: 1rem;">
+          <div>
+            <h1 class="page-title">AI Career Doubt Assistant</h1>
+            <p class="page-subtitle">Ask anything about languages, DSA, projects, internships, or GATE—tailored to your saved profile &amp; roadmap.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="clear-chat-btn">
+            <i data-lucide="trash-2" width="15" height="15"></i>
+            Clear History
+          </button>
+        </div>
+
+        <div class="chat-shell">
+          <div id="chat-messages" class="chat-messages"></div>
+          <div id="followup-bar" style="padding: 0.55rem 1.25rem; border-top: 1px solid var(--border-light); display: flex; flex-wrap: wrap; gap: 0.45rem; background: var(--bg-page);"></div>
+          <form id="chat-form" class="chat-composer">
+            <input type="text" id="chat-input" class="form-control" required minlength="2" placeholder="Ask a question (e.g., Should I learn DSA in my first year?)..." />
+            <button type="submit" class="btn btn-primary" id="chat-send-btn">
+              <i data-lucide="send" width="16" height="16"></i>
+              Send
+            </button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/config.js"></script>
+  <script type="module" src="/js/assistant.js"></script>
+</body>
+</html>

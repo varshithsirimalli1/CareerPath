@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generate AI Roadmap — CareerPath AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <aside id="app-sidebar" class="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-topbar" class="app-topbar"></header>
+      <main class="app-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">AI Roadmap Generator</h1>
+            <p class="page-subtitle">Gemini analyzes your B.Tech profile and builds a structured, semester-wise roadmap saved to PostgreSQL.</p>
+          </div>
+          <a href="/onboarding.html" class="btn btn-secondary">
+            <i data-lucide="edit-3" width="16" height="16"></i>
+            Edit Profile First
+          </a>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <h2 style="font-size: 1.2rem; margin-bottom: 1rem;">Student Profile Summary</h2>
+            <div id="profile-summary" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;"></div>
+
+            <div class="form-group">
+              <label class="form-label" for="target-career-select">Selected Target Career</label>
+              <select class="form-control" id="target-career-select"></select>
+            </div>
+
+            <div id="generate-error" class="alert alert-error hidden"></div>
+
+            <button type="button" class="btn btn-primary btn-lg" id="start-generate-btn" style="width: 100%;">
+              <i data-lucide="sparkles" width="18" height="18"></i>
+              Generate Personalized Roadmap with Gemini AI
+            </button>
+          </div>
+
+          <div class="card" id="generation-status-card">
+            <h2 style="font-size: 1.2rem; margin-bottom: 1rem;">AI Generation Status</h2>
+            <div id="status-idle">
+              <div class="empty-state" style="padding: 2rem 1rem;">
+                <div class="empty-state-icon"><i data-lucide="cpu" width="24" height="24"></i></div>
+                <h3>Ready to Generate</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Click "Generate Personalized Roadmap" to send your profile securely to the backend Gemini AI service.</p>
+              </div>
+            </div>
+            <div id="status-loading" class="hidden" style="text-align: center; padding: 2.25rem 1rem;">
+              <div class="spinner spinner-dark" style="width: 40px; height: 40px; border-width: 3.5px; margin-bottom: 1rem;"></div>
+              <h3 id="loading-title">Contacting Gemini Career Engine...</h3>
+              <p id="loading-subtitle" style="color: var(--text-secondary); font-size: 0.92rem;">
+                Waiting for structured JSON response and schema validation. This usually takes 8–20 seconds.
+              </p>
+            </div>
+            <div id="status-success" class="hidden" style="text-align: center; padding: 2rem 1rem;">
+              <div class="empty-state-icon" style="background: var(--success-soft); color: #047857;">
+                <i data-lucide="check-circle-2" width="26" height="26"></i>
+              </div>
+              <h3>Roadmap Generated &amp; Saved!</h3>
+              <p style="color: var(--text-secondary); font-size: 0.92rem;">Your personalized roadmap has been validated and persisted in Neon PostgreSQL.</p>
+              <a href="/roadmap.html" class="btn btn-primary">Open Detailed Roadmap →</a>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/config.js"></script>
+  <script type="module" src="/js/generate.js"></script>
+</body>
+</html>

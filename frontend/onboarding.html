@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Onboarding — CareerPath AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="container site-nav-inner">
+      <a href="/dashboard.html" class="brand-logo">
+        <span class="brand-mark"><i data-lucide="sparkles" width="18" height="18"></i></span>
+        <span>CareerPath AI</span>
+      </a>
+      <div class="nav-actions">
+        <a href="/dashboard.html" class="btn btn-ghost btn-sm">Back to Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="onboarding-shell">
+    <div class="onboarding-container">
+      <div style="margin-bottom: 1.5rem;">
+        <span class="badge">Personalized Onboarding</span>
+        <h1 style="font-size: 1.9rem; margin-top: 0.5rem;">Tell Us About Your B.Tech Journey</h1>
+        <p style="color: var(--text-secondary);">Gemini uses these details to build a realistic roadmap tailored to your current semester, skills, and weekly time.</p>
+      </div>
+
+      <div class="step-progress-bar" id="step-indicators">
+        <div class="step-pill active" data-step="1"><span>1.</span> Academics</div>
+        <div class="step-pill" data-step="2"><span>2.</span> Career Goal</div>
+        <div class="step-pill" data-step="3"><span>3.</span> Technical Skills</div>
+        <div class="step-pill" data-step="4"><span>4.</span> Study Plan</div>
+      </div>
+
+      <div id="onboarding-alert" class="alert alert-error hidden"></div>
+
+      <form id="onboarding-form" class="card" novalidate>
+        <!-- Step 1: Academic Details -->
+        <section class="wizard-step" data-step="1">
+          <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">Academic Information</h2>
+          <div class="form-group">
+            <label class="form-label" for="student_name">Your Name *</label>
+            <input class="form-control" type="text" id="student_name" required placeholder="e.g., Priya Nair" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="engineering_branch">B.Tech Engineering Branch *</label>
+            <select class="form-control" id="engineering_branch" required>
+              <option value="">Select your branch...</option>
+              <option value="Computer Science and Engineering">Computer Science and Engineering</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Artificial Intelligence and Machine Learning">Artificial Intelligence and Machine Learning</option>
+              <option value="Data Science">Data Science</option>
+              <option value="Electronics and Communication Engineering">Electronics and Communication Engineering</option>
+              <option value="Electrical and Electronics Engineering">Electrical and Electronics Engineering</option>
+              <option value="Mechanical Engineering">Mechanical Engineering</option>
+              <option value="Civil Engineering">Civil Engineering</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="academic_year">Current Academic Year *</label>
+              <select class="form-control" id="academic_year" required>
+                <option value="">Select year...</option>
+                <option value="First Year">First Year</option>
+                <option value="Second Year">Second Year</option>
+                <option value="Third Year">Third Year</option>
+                <option value="Fourth Year">Fourth Year</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="semester">Current Semester *</label>
+              <select class="form-control" id="semester" required>
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5">Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Career Goal -->
+        <section class="wizard-step hidden" data-step="2">
+          <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">Target Career Goal</h2>
+          <div class="form-group">
+            <label class="form-label" for="career_goal">Choose Your Primary Career Goal *</label>
+            <select class="form-control" id="career_goal" required>
+              <option value="">Loading career paths...</option>
+            </select>
+            <span class="form-hint">Not sure yet? You can compare two careers anytime after onboarding.</span>
+          </div>
+          <div id="career-goal-preview" class="alert alert-info hidden" style="margin-top: 0.75rem;"></div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label class="form-label">Main Interests * (Select at least one)</label>
+            <div class="chip-grid" id="interests-chips">
+              <button type="button" class="choice-chip" data-value="Web Development">Web Development</button>
+              <button type="button" class="choice-chip" data-value="Problem Solving & DSA">Problem Solving &amp; DSA</button>
+              <button type="button" class="choice-chip" data-value="Data & Analytics">Data &amp; Analytics</button>
+              <button type="button" class="choice-chip" data-value="Artificial Intelligence">Artificial Intelligence</button>
+              <button type="button" class="choice-chip" data-value="Cloud & DevOps">Cloud &amp; DevOps</button>
+              <button type="button" class="choice-chip" data-value="Cybersecurity">Cybersecurity</button>
+              <button type="button" class="choice-chip" data-value="Mobile Apps">Mobile Apps</button>
+              <button type="button" class="choice-chip" data-value="Core Engineering / GATE">Core Engineering / GATE</button>
+              <button type="button" class="choice-chip" data-value="Higher Studies & Research">Higher Studies &amp; Research</button>
+            </div>
+            <input class="form-control" type="text" id="custom_interest" placeholder="Optional: add custom interest (comma-separated)" style="margin-top: 0.65rem;" />
+          </div>
+        </section>
+
+        <!-- Step 3: Technical Experience -->
+        <section class="wizard-step hidden" data-step="3">
+          <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">Current Technical Background</h2>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="experience_level">Programming Experience *</label>
+              <select class="form-control" id="experience_level" required>
+                <option value="Complete Beginner">Complete Beginner (Never coded before)</option>
+                <option value="Basic Knowledge">Basic Knowledge (Know loops/conditions)</option>
+                <option value="Intermediate">Intermediate (Built small scripts/projects)</option>
+                <option value="Advanced">Advanced (Strong DSA &amp; multiple projects)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="technical_skill_level">Overall Technical Skill Level *</label>
+              <select class="form-control" id="technical_skill_level" required>
+                <option value="Complete Beginner">Complete Beginner</option>
+                <option value="Basic Knowledge">Basic Knowledge</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Programming Languages Already Known (if any)</label>
+            <div class="chip-grid" id="languages-chips">
+              <button type="button" class="choice-chip" data-value="None yet">None yet</button>
+              <button type="button" class="choice-chip" data-value="C">C</button>
+              <button type="button" class="choice-chip" data-value="C++">C++</button>
+              <button type="button" class="choice-chip" data-value="Python">Python</button>
+              <button type="button" class="choice-chip" data-value="Java">Java</button>
+              <button type="button" class="choice-chip" data-value="JavaScript">JavaScript</button>
+              <button type="button" class="choice-chip" data-value="SQL">SQL</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="preferred_language">Preferred Programming Language (Optional)</label>
+            <input class="form-control" type="text" id="preferred_language" placeholder="e.g., Python, Java, C++, or leave blank to let AI recommend" />
+          </div>
+        </section>
+
+        <!-- Step 4: Weekly Time, Challenges & Learning Style -->
+        <section class="wizard-step hidden" data-step="4">
+          <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">Schedule &amp; Learning Preferences</h2>
+          <div class="form-group">
+            <label class="form-label" for="weekly_learning_hours">
+              Available Learning Time Per Week (outside college classes): <strong id="hours-display">10 hours/week</strong>
+            </label>
+            <input type="range" id="weekly_learning_hours" min="2" max="45" value="10" style="width: 100%; accent-color: var(--brand-primary);" />
+            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted);">
+              <span>2 hrs (Very busy)</span>
+              <span>15 hrs (Balanced)</span>
+              <span>30+ hrs (Intensive)</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="learning_approach">Preferred Learning Approach *</label>
+            <select class="form-control" id="learning_approach" required>
+              <option value="Project-based hands-on learning">Project-based hands-on learning</option>
+              <option value="Structured step-by-step theory then practice">Structured step-by-step theory then practice</option>
+              <option value="Video lectures + coding practice">Video lectures + coding practice</option>
+              <option value="Documentation reading + building">Documentation reading + building</option>
+              <option value="Exam-oriented PYQs and problem solving">Exam-oriented PYQs and problem solving</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="current_challenges">Current Challenges (Optional)</label>
+            <textarea class="form-control" id="current_challenges" rows="3" placeholder="e.g., Struggling to manage college exams with coding, confused whether to start DSA or web development..."></textarea>
+          </div>
+        </section>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light);">
+          <button type="button" class="btn btn-secondary hidden" id="prev-step-btn">
+            <i data-lucide="arrow-left" width="16" height="16"></i>
+            Previous
+          </button>
+          <span style="font-size: 0.85rem; color: var(--text-muted);" id="step-counter">Step 1 of 4</span>
+          <div style="display: flex; gap: 0.75rem;">
+            <button type="button" class="btn btn-primary" id="next-step-btn">
+              Continue
+              <i data-lucide="arrow-right" width="16" height="16"></i>
+            </button>
+            <button type="submit" class="btn btn-primary hidden" id="submit-onboarding-btn">
+              <i data-lucide="sparkles" width="16" height="16"></i>
+              Save &amp; Generate AI Roadmap
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="/config.js"></script>
+  <script type="module" src="/js/onboarding.js"></script>
+</body>
+</html>

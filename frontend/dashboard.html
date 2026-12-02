@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — CareerPath AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <aside id="app-sidebar" class="app-sidebar"></aside>
+    <div class="app-main">
+      <header id="app-topbar" class="app-topbar"></header>
+      <main class="app-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="welcome-heading">Welcome back</h1>
+            <p class="page-subtitle" id="dashboard-subtitle">Loading your personalized career workspace...</p>
+          </div>
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <a href="/assistant.html" class="btn btn-secondary">
+              <i data-lucide="message-square-code" width="16" height="16"></i>
+              Ask AI Mentor
+            </a>
+            <a href="/roadmap.html" class="btn btn-primary" id="open-roadmap-cta">
+              <i data-lucide="map" width="16" height="16"></i>
+              Open Full Roadmap
+            </a>
+          </div>
+        </div>
+
+        <div id="no-roadmap-banner" class="empty-state hidden" style="margin-bottom: 1.5rem;">
+          <div class="empty-state-icon"><i data-lucide="sparkles" width="24" height="24"></i></div>
+          <h3>Generate Your First AI Career Roadmap</h3>
+          <p style="color: var(--text-secondary); max-width: 520px; margin: 0.4rem auto 1.25rem;">
+            Your student profile is saved. Let Gemini AI create your personalized semester-by-semester roadmap, recommended primary language, and project plan.
+          </p>
+          <a href="/generate.html" class="btn btn-primary">Generate My Roadmap Now</a>
+        </div>
+
+        <section class="stats-grid" id="dashboard-kpis">
+          <div class="stat-card">
+            <div class="stat-label">Target Career <i data-lucide="target" width="16" height="16"></i></div>
+            <div class="stat-value" id="kpi-career" style="font-size: 1.2rem;">—</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);" id="kpi-semester">Semester —</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Roadmap Progress <i data-lucide="trending-up" width="16" height="16"></i></div>
+            <div class="stat-value" id="kpi-percent">0%</div>
+            <div class="progress-track"><div class="progress-fill" id="kpi-progress-bar" style="width: 0%;"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Completed Tasks <i data-lucide="check-circle-2" width="16" height="16"></i></div>
+            <div class="stat-value" id="kpi-completed">0</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);" id="kpi-projects">0 saved projects</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Remaining Tasks <i data-lucide="list-todo" width="16" height="16"></i></div>
+            <div class="stat-value" id="kpi-remaining">0</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);" id="kpi-language">Primary language: —</div>
+          </div>
+        </section>
+
+        <section class="dashboard-grid">
+          <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.15rem; margin: 0;">Recommended Next Activity</h2>
+                <span class="badge">Next Up</span>
+              </div>
+              <div id="next-activity-box" style="color: var(--text-secondary);">Loading...</div>
+            </div>
+
+            <div class="card">
+              <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Semester Completion Overview</h2>
+              <div style="height: 240px;">
+                <canvas id="dashboard-semester-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="font-size: 1.15rem; margin: 0;">Priority Skills to Focus On</h2>
+                <a href="/roadmap.html" style="font-size: 0.84rem; color: var(--brand-primary); font-weight: 600;">View all →</a>
+              </div>
+              <div id="focus-skills-list" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+            </div>
+
+            <div class="card">
+              <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Recent Activity</h2>
+              <div id="recent-activity-list" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/config.js"></script>
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>
