@@ -10,7 +10,7 @@
  * or by editing this single file.
  */
 (function initAppConfig() {
-  const PRODUCTION_API_BASE_URL = "https://your-backend-project.vercel.app";
+  const PRODUCTION_API_BASE_URL = "https://career-grow-eight.vercel.app/";
   const LOCAL_API_BASE_URL = "http://localhost:8000";
 
   const metaOverride = document
