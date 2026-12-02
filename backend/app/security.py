@@ -78,8 +78,9 @@ def set_auth_cookies(response: Response, token: str) -> None:
     """Set the HttpOnly session cookie with environment-appropriate SameSite/Secure flags."""
     settings = get_settings()
     max_age = settings.jwt_expire_minutes * 60
-    samesite = "none" if settings.is_production else "lax"
-    secure = settings.is_production
+    is_https = settings.is_production or settings.is_vercel
+    samesite = "none" if is_https else "lax"
+    secure = is_https
     response.set_cookie(
         key=ACCESS_COOKIE_NAME,
         value=token,
@@ -94,8 +95,9 @@ def set_auth_cookies(response: Response, token: str) -> None:
 def clear_auth_cookies(response: Response) -> None:
     """Clear the HttpOnly authentication cookie."""
     settings = get_settings()
-    samesite = "none" if settings.is_production else "lax"
-    secure = settings.is_production
+    is_https = settings.is_production or settings.is_vercel
+    samesite = "none" if is_https else "lax"
+    secure = is_https
     response.delete_cookie(
         key=ACCESS_COOKIE_NAME,
         httponly=True,

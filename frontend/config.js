@@ -10,7 +10,9 @@
  * or by editing this single file.
  */
 (function initAppConfig() {
-  const PRODUCTION_API_BASE_URL = "https://career-grow-eight.vercel.app/";
+  // Empty string uses same-origin `/api/*` proxied by frontend/vercel.json so HttpOnly
+  // session cookies are first-party and never blocked by Chrome third-party cookie rules.
+  const PRODUCTION_API_BASE_URL = "";
   const LOCAL_API_BASE_URL = "http://localhost:8000";
 
   const metaOverride = document
