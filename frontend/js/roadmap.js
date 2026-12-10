@@ -310,11 +310,15 @@ async function loadSelectedRoadmap(roadmap) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const ctx = await initAppShell("roadmap", { requireProfile: true });
+  const shellPromise = initAppShell("roadmap", { requireProfile: true });
+  const roadmapsPromise = apiRequest("/api/roadmaps").catch(() => null);
+  const progressPromise = apiRequest("/api/progress").catch(() => null);
+
+  const ctx = await shellPromise;
   if (!ctx) return;
 
   try {
-    roadmapsList = await apiRequest("/api/roadmaps");
+    roadmapsList = await roadmapsPromise.then((r) => r ?? apiRequest("/api/roadmaps"));
     if (roadmapsList.length === 0) {
       document.getElementById("roadmap-empty").classList.remove("hidden");
       refreshIcons();
@@ -346,7 +350,32 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     });
 
-    await loadSelectedRoadmap(initial);
+    const preloadedProg = initial.status === "active" ? await progressPromise : null;
+    if (preloadedProg && preloadedProg.roadmap_id === initial.id) {
+      activeRoadmap = initial;
+      const rj = initial.roadmap_json || {};
+      document.getElementById("roadmap-title").textContent = rj.career_title || "Your Career Roadmap";
+      document.getElementById("roadmap-version-badge").textContent = `v${initial.version} (${initial.status})`;
+      document.getElementById("roadmap-subtitle").textContent = rj.estimated_preparation_timeline || "";
+      document.getElementById("primary-lang-badge").textContent = `Primary: ${rj.recommended_primary_language || "—"}`;
+      document.getElementById("timeline-badge").textContent = `${(rj.roadmap || []).length} Semester Stages`;
+      const noteBanner = document.getElementById("modification-note-banner");
+      if (initial.modification_note) {
+        noteBanner.textContent = `Revised based on request: "${initial.modification_note}"`;
+        noteBanner.classList.remove("hidden");
+      } else {
+        noteBanner.classList.add("hidden");
+      }
+      completedSet = new Set(preloadedProg.completed_milestone_ids || []);
+      updateProgressBanner();
+      renderTimeline();
+      renderOverview();
+      renderSkills();
+      renderResourcesAndPrep();
+      refreshIcons();
+    } else {
+      await loadSelectedRoadmap(initial);
+    }
   } catch (err) {
     showToast(err.message || "Failed to load roadmap.", "error");
   }

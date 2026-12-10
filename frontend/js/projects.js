@@ -206,13 +206,17 @@ function renderProjects() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const ctx = await initAppShell("projects", { requireProfile: false });
+  const shellPromise = initAppShell("projects", { requireProfile: false });
+  const roadmapsPromise = apiRequest("/api/roadmaps").catch(() => null);
+  const savedPromise = apiRequest("/api/projects").catch(() => null);
+
+  const ctx = await shellPromise;
   if (!ctx) return;
 
   try {
     const [roadmaps, saved] = await Promise.all([
-      apiRequest("/api/roadmaps"),
-      apiRequest("/api/projects"),
+      roadmapsPromise.then((r) => r ?? apiRequest("/api/roadmaps")),
+      savedPromise.then((s) => s ?? apiRequest("/api/projects")),
     ]);
     savedProjects = saved || [];
     document.getElementById("saved-count").textContent = String(savedProjects.length);

@@ -48,7 +48,11 @@ function findNextMilestone(roadmapJson, completedIds) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const ctx = await initAppShell("dashboard", { requireProfile: true });
+  const shellPromise = initAppShell("dashboard", { requireProfile: true });
+  const roadmapsPromise = apiRequest("/api/roadmaps").catch(() => null);
+  const progressPromise = apiRequest("/api/progress").catch(() => null);
+
+  const ctx = await shellPromise;
   if (!ctx) return;
   const { user, profile } = ctx;
 
@@ -59,8 +63,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   try {
     const [roadmaps, progress] = await Promise.all([
-      apiRequest("/api/roadmaps"),
-      apiRequest("/api/progress"),
+      roadmapsPromise.then((r) => r ?? apiRequest("/api/roadmaps")),
+      progressPromise.then((p) => p ?? apiRequest("/api/progress")),
     ]);
 
     const activeRoadmap = roadmaps.find((r) => r.status === "active") || roadmaps[0] || null;

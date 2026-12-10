@@ -144,6 +144,9 @@ class GeminiService:
                         response_schema=schema_cls,
                         temperature=temperature,
                         max_output_tokens=8192,
+                        automatic_function_calling=types.AutomaticFunctionCallingConfig(
+                            disable=True
+                        ),
                     ),
                 )
                 raw_text = response.text or ""
@@ -336,10 +339,20 @@ Return JSON with `reply` (clear, structured, actionable markdown-friendly text) 
         return self._generate_structured(prompt, ChatReplySchema, temperature=0.45)
 
 
+_cached_service: tuple[tuple[str, str], GeminiService] | None = None
+
+
 def get_gemini_service() -> GeminiService:
-    """Factory function for dependency injection (easy to mock in pytest)."""
+    """Return a cached GeminiService instance for dependency injection (easy to mock in pytest)."""
+    global _cached_service
     try:
-        return GeminiService()
+        settings = get_settings()
+        cache_key = (settings.require_gemini_api_key(), settings.gemini_model)
+        if _cached_service is not None and _cached_service[0] == cache_key:
+            return _cached_service[1]
+        service = GeminiService()
+        _cached_service = (cache_key, service)
+        return service
     except ConfigurationError:
         raise
     except Exception as exc:

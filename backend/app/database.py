@@ -7,7 +7,6 @@ from collections.abc import Generator
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
-from sqlalchemy.pool import NullPool
 
 from app.config import ConfigurationError, get_settings
 
@@ -37,8 +36,10 @@ def get_engine() -> Engine:
         "future": True,
     }
     if settings.is_vercel:
-        # Neon's pooled endpoint handles pooling; NullPool prevents stale connections across serverless invocations.
-        engine_kwargs["poolclass"] = NullPool
+        # Neon's -pooler endpoint uses PgBouncer; a small per-container pool reuses TLS sockets across warm requests.
+        engine_kwargs["pool_size"] = 2
+        engine_kwargs["max_overflow"] = 3
+        engine_kwargs["pool_recycle"] = 180
     else:
         engine_kwargs["pool_size"] = 5
         engine_kwargs["max_overflow"] = 10

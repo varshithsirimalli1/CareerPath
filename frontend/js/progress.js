@@ -31,13 +31,17 @@ function renderSemesterChart(breakdown) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const ctx = await initAppShell("progress", { requireProfile: false });
+  const shellPromise = initAppShell("progress", { requireProfile: false });
+  const progressPromise = apiRequest("/api/progress").catch(() => null);
+  const savedPromise = apiRequest("/api/projects").catch(() => null);
+
+  const ctx = await shellPromise;
   if (!ctx) return;
 
   try {
     const [progress, savedProjects] = await Promise.all([
-      apiRequest("/api/progress"),
-      apiRequest("/api/projects"),
+      progressPromise.then((p) => p ?? apiRequest("/api/progress")),
+      savedPromise.then((s) => s ?? apiRequest("/api/projects")),
     ]);
 
     document.getElementById("prog-overall").textContent = `${progress.completion_percentage}%`;

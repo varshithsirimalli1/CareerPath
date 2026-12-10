@@ -82,12 +82,14 @@ export async function initAppShell(activeKey, { requireProfile = false } = {}) {
   }
 
   const user = session.user;
-  let profile = null;
-  try {
-    profile = await apiRequest("/api/profile");
-  } catch (err) {
-    if (err.status !== 404) {
-      console.error("Profile fetch error:", err);
+  let profile = session.profile ?? null;
+  if (session.profile === undefined) {
+    try {
+      profile = await apiRequest("/api/profile");
+    } catch (err) {
+      if (err.status !== 404) {
+        console.error("Profile fetch error:", err);
+      }
     }
   }
 

@@ -12,12 +12,17 @@ from app.schemas import CareerPathResponse
 from app.seed_careers import seed_career_paths
 
 router = APIRouter(prefix="/api/careers", tags=["Careers"])
+_careers_seeded = False
 
 
 def _ensure_seeded(db: Session) -> None:
+    global _careers_seeded
+    if _careers_seeded:
+        return
     count = db.query(CareerPath.id).count()
     if count == 0:
         seed_career_paths(db)
+    _careers_seeded = True
 
 
 @router.get("", response_model=list[CareerPathResponse])

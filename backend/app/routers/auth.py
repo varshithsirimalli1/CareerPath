@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Request, Response, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
 from app.models import User
 from app.rate_limit import auth_rate_limiter, get_client_ip
-from app.schemas import AuthResponse, LoginRequest, RegisterRequest, UserResponse
+from app.schemas import (
+    AuthResponse,
+    LoginRequest,
+    RegisterRequest,
+    StudentProfileResponse,
+    UserResponse,
+)
 from app.security import (
     ACCESS_COOKIE_NAME,
     clear_auth_cookies,
@@ -81,7 +87,12 @@ def login(
     auth_rate_limiter.check(f"login:{get_client_ip(request)}")
 
     normalized_email = payload.email.strip().lower()
-    user = db.query(User).filter(User.email == normalized_email).first()
+    user = (
+        db.query(User)
+        .options(joinedload(User.profile))
+        .filter(User.email == normalized_email)
+        .first()
+    )
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -95,6 +106,9 @@ def login(
         user=_build_user_response(user),
         csrf_token=csrf_token,
         message="Logged in successfully.",
+        profile=StudentProfileResponse.model_validate(user.profile)
+        if user.profile
+        else None,
     )
 
 
@@ -123,6 +137,9 @@ def get_me(
         user=_build_user_response(current_user),
         csrf_token=csrf_token,
         message="Session active.",
+        profile=StudentProfileResponse.model_validate(current_user.profile)
+        if current_user.profile
+        else None,
     )
 
 

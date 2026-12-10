@@ -42,41 +42,19 @@ const CATEGORY_META = {
   "Government and Higher Education": { icon: "landmark", desc: "Structured plans for technical government exams, M.Tech, and academic research." },
 };
 
-async function loadLandingCategories() {
+function loadLandingCategories() {
   const grid = document.getElementById("landing-categories-grid");
   if (!grid) return;
 
-  let grouped = null;
-  try {
-    const careers = await apiRequest("/api/careers");
-    if (Array.isArray(careers) && careers.length > 0) {
-      const map = new Map();
-      for (const c of careers) {
-        if (!map.has(c.category)) map.set(c.category, []);
-        map.get(c.category).push(c);
-      }
-      grouped = Array.from(map.entries()).map(([category, items]) => ({
-        category,
-        icon: CATEGORY_META[category]?.icon || "compass",
-        description: CATEGORY_META[category]?.desc || items[0].description,
-        items,
-      }));
-    }
-  } catch {
-    // Graceful fallback to static preview catalog when backend isn't reachable on static preview
-  }
-
-  if (!grouped) {
-    grouped = FALLBACK_CATEGORIES.map((cat) => ({
-      category: cat.category,
-      icon: cat.icon,
-      description: cat.description,
-      items: cat.subcategories.map((title) => ({
-        id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-        title,
-      })),
-    }));
-  }
+  const grouped = FALLBACK_CATEGORIES.map((cat) => ({
+    category: cat.category,
+    icon: cat.icon,
+    description: cat.description,
+    items: cat.subcategories.map((title) => ({
+      id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      title,
+    })),
+  }));
 
   grid.innerHTML = grouped
     .map((group, idx) => {
@@ -145,6 +123,7 @@ function initFaqAccordion() {
 }
 
 async function checkExistingSession() {
+  if (!sessionStorage.getItem("careerpath_csrf_token")) return;
   try {
     const res = await apiRequest("/api/auth/me");
     if (res?.user) {

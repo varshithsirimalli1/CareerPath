@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 import bcrypt
 from fastapi import Cookie, Depends, Header, HTTPException, Request, Response, status
 from jose import JWTError, jwt
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.config import get_settings
 from app.database import get_db
@@ -142,7 +142,12 @@ def get_current_user(
                 detail="CSRF validation failed. Please refresh and try again.",
             )
 
-    user = db.query(User).filter(User.id == payload["sub"]).first()
+    user = (
+        db.query(User)
+        .options(joinedload(User.profile))
+        .filter(User.id == payload["sub"])
+        .first()
+    )
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

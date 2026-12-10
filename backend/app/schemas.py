@@ -77,6 +77,7 @@ class AuthResponse(BaseModel):
     user: UserResponse
     csrf_token: str
     message: str
+    profile: StudentProfileResponse | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -140,6 +141,9 @@ class StudentProfileResponse(StudentProfilePayload):
     user_id: str
     created_at: datetime
     updated_at: datetime
+
+
+AuthResponse.model_rebuild()
 
 
 # ---------------------------------------------------------------------------
