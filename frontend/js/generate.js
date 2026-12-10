@@ -1,4 +1,4 @@
-import { apiRequest } from "./api.js";
+import { apiRequest, fetchCareersCached } from "./api.js";
 import { escapeHtml, initAppShell, refreshIcons, setButtonLoading, showToast } from "./ui.js";
 
 let careers = [];
@@ -74,14 +74,20 @@ async function runGeneration() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const ctx = await initAppShell("roadmap", { requireProfile: true });
+  const [ctx, loadedCareers] = await Promise.all([
+    initAppShell("roadmap", { requireProfile: true }),
+    fetchCareersCached().catch((err) => {
+      showToast(err.message || "Could not load career catalog.", "error");
+      return [];
+    }),
+  ]);
   if (!ctx) return;
   currentProfile = ctx.profile;
   renderProfileSummary(currentProfile);
 
   const select = document.getElementById("target-career-select");
-  try {
-    careers = await apiRequest("/api/careers");
+  careers = loadedCareers;
+  if (careers.length > 0) {
     select.innerHTML = careers
       .map(
         (c) =>
@@ -105,8 +111,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (params.get("autostart") === "1") {
       runGeneration();
     }
-  } catch (err) {
-    showToast(err.message || "Could not load career catalog.", "error");
   }
 
   refreshIcons();

@@ -2,10 +2,14 @@
  * Centralized API Client for CareerPath AI.
  *
  * Uses window.APP_CONFIG.API_BASE_URL, sends HttpOnly session cookies via credentials: "include",
- * and attaches the non-secret CSRF token in X-CSRF-Token for state-changing requests.
+ * attaches X-CSRF-Token for state-changing requests, and maintains a short-lived sessionStorage
+ * render cache (cleared on logout/401/mutations) while Neon PostgreSQL remains the source of truth.
  */
 
 const CSRF_STORAGE_KEY = "careerpath_csrf_token";
+const WORKSPACE_CACHE_KEY = "careerpath_workspace_cache_v1";
+const CAREERS_CACHE_KEY = "careerpath_careers_cache_v1";
+
 let inMemoryCsrfToken = sessionStorage.getItem(CSRF_STORAGE_KEY) || "";
 
 export class ApiError extends Error {
@@ -24,6 +28,54 @@ export function setCsrfToken(token) {
   } else {
     sessionStorage.removeItem(CSRF_STORAGE_KEY);
   }
+}
+
+export function getCachedWorkspace() {
+  try {
+    const raw = sessionStorage.getItem(WORKSPACE_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedWorkspace(workspaceData) {
+  try {
+    if (workspaceData && workspaceData.user) {
+      sessionStorage.setItem(WORKSPACE_CACHE_KEY, JSON.stringify(workspaceData));
+    }
+  } catch {
+    // Ignore sessionStorage quota issues
+  }
+}
+
+export function clearWorkspaceCache() {
+  sessionStorage.removeItem(WORKSPACE_CACHE_KEY);
+}
+
+export function getCachedCareers() {
+  try {
+    const raw = sessionStorage.getItem(CAREERS_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchCareersCached() {
+  const cached = getCachedCareers();
+  if (Array.isArray(cached) && cached.length > 0) {
+    return cached;
+  }
+  const fresh = await apiRequest("/api/careers");
+  try {
+    if (Array.isArray(fresh) && fresh.length > 0) {
+      sessionStorage.setItem(CAREERS_CACHE_KEY, JSON.stringify(fresh));
+    }
+  } catch {
+    // Ignore storage quota issues
+  }
+  return fresh;
 }
 
 export function getApiBaseUrl() {
@@ -77,6 +129,7 @@ export async function apiRequest(
   if (!response.ok) {
     if (response.status === 401 && redirectOn401) {
       setCsrfToken("");
+      clearWorkspaceCache();
       window.location.href = "/auth.html";
       throw new ApiError("Session expired. Redirecting to login...", 401, data);
     }
@@ -89,6 +142,14 @@ export async function apiRequest(
 
   if (data && typeof data === "object" && typeof data.csrf_token === "string") {
     setCsrfToken(data.csrf_token);
+  }
+
+  if (
+    ["POST", "PUT", "PATCH", "DELETE"].includes(upperMethod) &&
+    !path.startsWith("/api/ai/chat") &&
+    !path.startsWith("/api/ai/compare")
+  ) {
+    clearWorkspaceCache();
   }
 
   return data;

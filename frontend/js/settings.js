@@ -1,5 +1,5 @@
-import { apiRequest, setCsrfToken } from "./api.js";
-import { escapeHtml, initAppShell, refreshIcons, setButtonLoading, showToast } from "./ui.js";
+import { apiRequest, clearWorkspaceCache, fetchCareersCached, setCsrfToken } from "./api.js";
+import { escapeHtml, initWorkspacePage, refreshIcons, setButtonLoading, showToast } from "./ui.js";
 
 function splitCsv(text) {
   return text
@@ -8,9 +8,9 @@ function splitCsv(text) {
     .filter(Boolean);
 }
 
-async function renderRoadmapsList() {
+async function renderRoadmapsList(preloadedRoadmaps = null) {
   const container = document.getElementById("saved-roadmaps-list");
-  const roadmaps = await apiRequest("/api/roadmaps");
+  const roadmaps = preloadedRoadmaps ?? (await apiRequest("/api/roadmaps"));
   if (!roadmaps.length) {
     container.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">No saved roadmaps yet. <a href="/generate.html" style="color:var(--brand-primary); font-weight:600;">Generate one</a>.</p>`;
     return;
@@ -63,41 +63,40 @@ async function renderRoadmapsList() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const ctx = await initAppShell("settings", { requireProfile: false });
-  if (!ctx) return;
-  const { user, profile } = ctx;
+  const careersPromise = fetchCareersCached().catch(() => []);
+  await initWorkspacePage("settings", {
+    requireProfile: false,
+    onData: async (ws) => {
+      const { user, profile, roadmaps } = ws;
+      const careers = await careersPromise;
+      const goalSelect = document.getElementById("s-goal");
+      goalSelect.innerHTML = careers
+        .map((c) => `<option value="${escapeHtml(c.title)}">${escapeHtml(c.title)}</option>`)
+        .join("");
 
-  try {
-    const careers = await apiRequest("/api/careers");
-    const goalSelect = document.getElementById("s-goal");
-    goalSelect.innerHTML = careers
-      .map((c) => `<option value="${escapeHtml(c.title)}">${escapeHtml(c.title)}</option>`)
-      .join("");
+      if (profile) {
+        document.getElementById("s-name").value = profile.student_name;
+        document.getElementById("s-branch").value = profile.engineering_branch;
+        document.getElementById("s-year").value = profile.academic_year;
+        document.getElementById("s-sem").value = String(profile.semester);
+        goalSelect.value = profile.career_goal;
+        document.getElementById("s-exp").value = profile.experience_level;
+        document.getElementById("s-skill").value = profile.technical_skill_level;
+        document.getElementById("s-langs").value = (profile.known_languages || []).join(", ");
+        document.getElementById("s-pref").value = profile.preferred_language || "";
+        document.getElementById("s-interests").value = (profile.interests || []).join(", ");
+        document.getElementById("s-hours").value = String(profile.weekly_learning_hours);
+        document.getElementById("s-approach").value = profile.learning_approach;
+        document.getElementById("s-challenges").value = profile.current_challenges || "";
+      } else {
+        document.getElementById("s-name").value = user.name;
+        document.getElementById("s-hours").value = "10";
+        document.getElementById("s-approach").value = "Project-based hands-on learning";
+      }
 
-    if (profile) {
-      document.getElementById("s-name").value = profile.student_name;
-      document.getElementById("s-branch").value = profile.engineering_branch;
-      document.getElementById("s-year").value = profile.academic_year;
-      document.getElementById("s-sem").value = String(profile.semester);
-      goalSelect.value = profile.career_goal;
-      document.getElementById("s-exp").value = profile.experience_level;
-      document.getElementById("s-skill").value = profile.technical_skill_level;
-      document.getElementById("s-langs").value = (profile.known_languages || []).join(", ");
-      document.getElementById("s-pref").value = profile.preferred_language || "";
-      document.getElementById("s-interests").value = (profile.interests || []).join(", ");
-      document.getElementById("s-hours").value = String(profile.weekly_learning_hours);
-      document.getElementById("s-approach").value = profile.learning_approach;
-      document.getElementById("s-challenges").value = profile.current_challenges || "";
-    } else {
-      document.getElementById("s-name").value = user.name;
-      document.getElementById("s-hours").value = "10";
-      document.getElementById("s-approach").value = "Project-based hands-on learning";
-    }
-
-    await renderRoadmapsList();
-  } catch (err) {
-    showToast(err.message || "Failed to load settings.", "error");
-  }
+      await renderRoadmapsList(roadmaps || []);
+    },
+  });
 
   document.getElementById("settings-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -148,6 +147,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       await apiRequest("/api/auth/account", { method: "DELETE" });
       setCsrfToken("");
+      clearWorkspaceCache();
       window.location.href = "/index.html";
     } catch (err) {
       showToast(err.message || "Could not delete account.", "error");

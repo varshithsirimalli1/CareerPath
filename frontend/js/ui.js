@@ -2,7 +2,13 @@
  * Shared UI helpers, toast notifications, escaping, and authenticated workspace shell.
  */
 
-import { apiRequest, setCsrfToken } from "./api.js";
+import {
+  apiRequest,
+  clearWorkspaceCache,
+  getCachedWorkspace,
+  setCachedWorkspace,
+  setCsrfToken,
+} from "./api.js";
 
 export function escapeHtml(value) {
   if (value === null || value === undefined) return "";
@@ -68,37 +74,10 @@ const NAV_ITEMS = [
   { key: "settings", label: "Profile & Settings", href: "/settings.html", icon: "settings" },
 ];
 
-/**
- * Verify session via /api/auth/me, render the dark sidebar + topbar shell,
- * and return { user, profile }. Redirects to /auth.html if unauthenticated.
- */
-export async function initAppShell(activeKey, { requireProfile = false } = {}) {
-  let session;
-  try {
-    session = await apiRequest("/api/auth/me", { redirectOn401: true });
-  } catch {
-    window.location.href = "/auth.html";
-    return null;
-  }
+let _chromeListenersBound = false;
 
-  const user = session.user;
-  let profile = session.profile ?? null;
-  if (session.profile === undefined) {
-    try {
-      profile = await apiRequest("/api/profile");
-    } catch (err) {
-      if (err.status !== 404) {
-        console.error("Profile fetch error:", err);
-      }
-    }
-  }
-
-  if (requireProfile && !profile) {
-    window.location.href = "/onboarding.html";
-    return null;
-  }
-
-  const initials = (user.name || "ST")
+export function renderShellChrome(activeKey, user, profile) {
+  const initials = (user?.name || "ST")
     .split(" ")
     .filter(Boolean)
     .slice(0, 2)
@@ -128,7 +107,7 @@ export async function initAppShell(activeKey, { requireProfile = false } = {}) {
           <div class="user-avatar">${escapeHtml(initials)}</div>
           <div style="min-width: 0;">
             <div style="font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-              ${escapeHtml(user.name)}
+              ${escapeHtml(user?.name || "Student")}
             </div>
             <div style="font-size: 0.76rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
               ${escapeHtml(profile?.career_goal || "Onboarding pending")}
@@ -171,29 +150,108 @@ export async function initAppShell(activeKey, { requireProfile = false } = {}) {
 
   const overlay = document.getElementById("sidebar-overlay");
   const mobileBtn = document.getElementById("mobile-menu-btn");
-  if (mobileBtn && sidebarEl && overlay) {
+  if (mobileBtn && sidebarEl && overlay && !mobileBtn.dataset.bound) {
+    mobileBtn.dataset.bound = "1";
     mobileBtn.addEventListener("click", () => {
       sidebarEl.classList.toggle("open");
       overlay.classList.toggle("open");
     });
-    overlay.addEventListener("click", () => {
-      sidebarEl.classList.remove("open");
-      overlay.classList.remove("open");
-    });
+    if (!_chromeListenersBound) {
+      _chromeListenersBound = true;
+      overlay.addEventListener("click", () => {
+        sidebarEl.classList.remove("open");
+        overlay.classList.remove("open");
+      });
+    }
   }
 
   const logoutBtn = document.getElementById("logout-btn");
-  if (logoutBtn) {
+  if (logoutBtn && !logoutBtn.dataset.bound) {
+    logoutBtn.dataset.bound = "1";
     logoutBtn.addEventListener("click", async () => {
       try {
         await apiRequest("/api/auth/logout", { method: "POST" });
       } finally {
         setCsrfToken("");
+        clearWorkspaceCache();
         window.location.href = "/auth.html";
       }
     });
   }
 
   refreshIcons();
+}
+
+/**
+ * Paint sidebar immediately from sessionStorage cache, verify session via /api/auth/me,
+ * and return { user, profile }. Redirects to /auth.html if unauthenticated.
+ */
+export async function initAppShell(activeKey, { requireProfile = false } = {}) {
+  const cached = getCachedWorkspace();
+  if (cached?.user) {
+    renderShellChrome(activeKey, cached.user, cached.profile);
+  }
+
+  let session;
+  try {
+    session = await apiRequest("/api/auth/me", { redirectOn401: true });
+  } catch {
+    clearWorkspaceCache();
+    window.location.href = "/auth.html";
+    return null;
+  }
+
+  const user = session.user;
+  let profile = session.profile ?? null;
+  if (session.profile === undefined) {
+    try {
+      profile = await apiRequest("/api/profile");
+    } catch (err) {
+      if (err.status !== 404) {
+        console.error("Profile fetch error:", err);
+      }
+    }
+  }
+
+  if (requireProfile && !profile) {
+    window.location.href = "/onboarding.html";
+    return null;
+  }
+
+  renderShellChrome(activeKey, user, profile);
   return { user, profile };
+}
+
+/**
+ * Single-trip workspace bootstrap with instant cached render + background Neon refresh.
+ */
+export async function initWorkspacePage(
+  activeKey,
+  { requireProfile = false, onData } = {}
+) {
+  const cached = getCachedWorkspace();
+  if (cached?.user && (!requireProfile || cached.profile)) {
+    renderShellChrome(activeKey, cached.user, cached.profile);
+    if (onData) onData(cached, { fromCache: true });
+  }
+
+  let fresh;
+  try {
+    fresh = await apiRequest("/api/workspace", { redirectOn401: true });
+  } catch (err) {
+    if (!cached) {
+      showToast(err.message || "Failed to load workspace.", "error");
+    }
+    return null;
+  }
+
+  if (requireProfile && !fresh.profile) {
+    window.location.href = "/onboarding.html";
+    return null;
+  }
+
+  setCachedWorkspace(fresh);
+  renderShellChrome(activeKey, fresh.user, fresh.profile);
+  if (onData) onData(fresh, { fromCache: false });
+  return fresh;
 }

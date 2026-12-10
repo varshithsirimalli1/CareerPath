@@ -104,20 +104,13 @@ def _upsert_progress(
     return record
 
 
-@router.get("", response_model=ProgressSummaryResponse)
-def get_progress_summary(
-    roadmap_id: str | None = Query(default=None),
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
+def compute_progress_summary(
+    db: Session,
+    user_id: str,
+    roadmap: Roadmap | None,
+    saved_projects: list[SavedProject],
 ) -> ProgressSummaryResponse:
     """Compute real-time progress metrics from stored Neon records."""
-    roadmap = _get_target_roadmap(db, current_user.id, roadmap_id)
-    saved_projects = (
-        db.query(SavedProject)
-        .filter(SavedProject.user_id == current_user.id)
-        .order_by(SavedProject.created_at.desc())
-        .all()
-    )
     completed_projects_count = sum(1 for p in saved_projects if p.is_completed)
 
     if roadmap is None:
@@ -138,7 +131,7 @@ def get_progress_summary(
     progress_rows = (
         db.query(RoadmapProgress)
         .filter(
-            RoadmapProgress.user_id == current_user.id,
+            RoadmapProgress.user_id == user_id,
             RoadmapProgress.roadmap_id == roadmap.id,
             RoadmapProgress.is_completed.is_(True),
         )
@@ -254,6 +247,23 @@ def get_progress_summary(
         completed_milestone_ids=sorted(completed_set),
         recent_activity=recent_activity[:10],
     )
+
+
+@router.get("", response_model=ProgressSummaryResponse)
+def get_progress_summary(
+    roadmap_id: str | None = Query(default=None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ProgressSummaryResponse:
+    """Compute real-time progress metrics from stored Neon records."""
+    roadmap = _get_target_roadmap(db, current_user.id, roadmap_id)
+    saved_projects = (
+        db.query(SavedProject)
+        .filter(SavedProject.user_id == current_user.id)
+        .order_by(SavedProject.created_at.desc())
+        .all()
+    )
+    return compute_progress_summary(db, current_user.id, roadmap, saved_projects)
 
 
 @router.post("/complete", response_model=ProgressItemResponse)

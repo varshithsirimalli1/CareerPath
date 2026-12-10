@@ -52,15 +52,14 @@ async function loadHistory() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const ctx = await initAppShell("assistant", { requireProfile: true });
-  if (!ctx) return;
-
-  try {
-    await loadHistory();
-  } catch (err) {
-    showToast(err.message || "Failed to load chat history.", "error");
-  }
   renderSuggestions(DEFAULT_PROMPTS);
+  const [ctx] = await Promise.all([
+    initAppShell("assistant", { requireProfile: true }),
+    loadHistory().catch((err) => {
+      showToast(err.message || "Failed to load chat history.", "error");
+    }),
+  ]);
+  if (!ctx) return;
 
   document.getElementById("chat-form").addEventListener("submit", async (e) => {
     e.preventDefault();

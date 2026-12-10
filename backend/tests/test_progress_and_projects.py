@@ -89,3 +89,11 @@ def test_save_and_complete_projects(client):
     prog = client.get("/api/progress").json()
     assert prog["saved_projects_count"] == 1
     assert prog["completed_projects_count"] == 1
+
+    # Single-trip workspace endpoint returns user, profile, roadmaps, progress, and saved_projects
+    ws_res = client.get("/api/workspace")
+    assert ws_res.status_code == 200
+    ws = ws_res.json()
+    assert ws["user"]["email"] == "proj@example.com"
+    assert len(ws["saved_projects"]) == 1
+    assert ws["progress"]["completed_projects_count"] == 1

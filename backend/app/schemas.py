@@ -391,3 +391,12 @@ class ChatMessageResponse(BaseModel):
     role: str
     message: str
     created_at: datetime
+
+
+class WorkspaceResponse(BaseModel):
+    user: UserResponse
+    csrf_token: str
+    profile: StudentProfileResponse | None = None
+    roadmaps: list[RoadmapResponse]
+    progress: ProgressSummaryResponse
+    saved_projects: list[SavedProjectResponse]

@@ -1,5 +1,5 @@
 import { apiRequest } from "./api.js";
-import { escapeHtml, initAppShell, refreshIcons, setButtonLoading, showToast } from "./ui.js";
+import { escapeHtml, initWorkspacePage, refreshIcons, setButtonLoading, showToast } from "./ui.js";
 
 let roadmapsList = [];
 let activeRoadmap = null;
@@ -28,7 +28,7 @@ function renderTimeline() {
                   <span class="badge">Semester ${escapeHtml(stage.semester)}</span>
                   <strong style="font-size:1.05rem;">${escapeHtml(stage.title)}</strong>
                 </div>
-                <div style="font-size:0.83rem; color:var(--text-muted); margin-top:0.25rem;">
+                <div class="sem-milestone-summary" data-sem-idx="${idx}" style="font-size:0.83rem; color:var(--text-muted); margin-top:0.25rem;">
                   ${doneCount} / ${milestones.length} milestones completed · ${(stage.skills || []).slice(0, 3).map(escapeHtml).join(", ")}
                 </div>
               </div>
@@ -270,18 +270,28 @@ function updateProgressBanner() {
   const stages = activeRoadmap?.roadmap_json?.roadmap || [];
   let total = 0;
   let done = 0;
-  for (const st of stages) {
-    for (const ms of st.milestones || []) {
+  stages.forEach((st, idx) => {
+    const milestones = st.milestones || [];
+    let stageDone = 0;
+    for (const ms of milestones) {
       total += 1;
-      if (completedSet.has(ms.id)) done += 1;
+      if (completedSet.has(ms.id)) {
+        done += 1;
+        stageDone += 1;
+      }
     }
-  }
+    const summaryEl = document.querySelector(`.sem-milestone-summary[data-sem-idx="${idx}"]`);
+    if (summaryEl) {
+      const skillsText = (st.skills || []).slice(0, 3).map(escapeHtml).join(", ");
+      summaryEl.innerHTML = `${stageDone} / ${milestones.length} milestones completed · ${skillsText}`;
+    }
+  });
   const pct = total > 0 ? Math.round((done / total) * 1000) / 10 : 0;
   document.getElementById("roadmap-progress-label").textContent = `${pct}% (${done} / ${total})`;
   document.getElementById("roadmap-progress-fill").style.width = `${pct}%`;
 }
 
-async function loadSelectedRoadmap(roadmap) {
+function applyRoadmapView(roadmap, completedIds) {
   activeRoadmap = roadmap;
   const rj = roadmap.roadmap_json || {};
   document.getElementById("roadmap-title").textContent = rj.career_title || "Your Career Roadmap";
@@ -298,87 +308,68 @@ async function loadSelectedRoadmap(roadmap) {
     noteBanner.classList.add("hidden");
   }
 
-  const prog = await apiRequest(`/api/progress?roadmap_id=${encodeURIComponent(roadmap.id)}`);
-  completedSet = new Set(prog.completed_milestone_ids || []);
-  updateProgressBanner();
-
+  completedSet = new Set(completedIds || []);
   renderTimeline();
+  updateProgressBanner();
   renderOverview();
   renderSkills();
   renderResourcesAndPrep();
   refreshIcons();
 }
 
+async function loadSelectedRoadmap(roadmap) {
+  const prog = await apiRequest(`/api/progress?roadmap_id=${encodeURIComponent(roadmap.id)}`);
+  applyRoadmapView(roadmap, prog.completed_milestone_ids || []);
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
-  const shellPromise = initAppShell("roadmap", { requireProfile: true });
-  const roadmapsPromise = apiRequest("/api/roadmaps").catch(() => null);
-  const progressPromise = apiRequest("/api/progress").catch(() => null);
-
-  const ctx = await shellPromise;
-  if (!ctx) return;
-
-  try {
-    roadmapsList = await roadmapsPromise.then((r) => r ?? apiRequest("/api/roadmaps"));
-    if (roadmapsList.length === 0) {
-      document.getElementById("roadmap-empty").classList.remove("hidden");
-      refreshIcons();
-      return;
-    }
-
-    document.getElementById("roadmap-workspace").classList.remove("hidden");
-
-    const params = new URLSearchParams(window.location.search);
-    const paramId = params.get("id");
-    const initial =
-      roadmapsList.find((r) => r.id === paramId) ||
-      roadmapsList.find((r) => r.status === "active") ||
-      roadmapsList[0];
-
-    const versionSelect = document.getElementById("version-selector");
-    versionSelect.innerHTML = roadmapsList
-      .map(
-        (r) =>
-          `<option value="${escapeHtml(r.id)}">v${r.version} — ${escapeHtml(r.roadmap_json?.career_title || "Roadmap")} (${escapeHtml(r.status)})</option>`
-      )
-      .join("");
-    versionSelect.value = initial.id;
-
-    versionSelect.addEventListener("change", async () => {
-      const target = roadmapsList.find((r) => r.id === versionSelect.value);
-      if (target) {
-        await loadSelectedRoadmap(target);
+  await initWorkspacePage("roadmap", {
+    requireProfile: true,
+    onData: (ws) => {
+      roadmapsList = ws.roadmaps || [];
+      if (roadmapsList.length === 0) {
+        document.getElementById("roadmap-workspace").classList.add("hidden");
+        document.getElementById("roadmap-empty").classList.remove("hidden");
+        refreshIcons();
+        return;
       }
-    });
 
-    const preloadedProg = initial.status === "active" ? await progressPromise : null;
-    if (preloadedProg && preloadedProg.roadmap_id === initial.id) {
-      activeRoadmap = initial;
-      const rj = initial.roadmap_json || {};
-      document.getElementById("roadmap-title").textContent = rj.career_title || "Your Career Roadmap";
-      document.getElementById("roadmap-version-badge").textContent = `v${initial.version} (${initial.status})`;
-      document.getElementById("roadmap-subtitle").textContent = rj.estimated_preparation_timeline || "";
-      document.getElementById("primary-lang-badge").textContent = `Primary: ${rj.recommended_primary_language || "—"}`;
-      document.getElementById("timeline-badge").textContent = `${(rj.roadmap || []).length} Semester Stages`;
-      const noteBanner = document.getElementById("modification-note-banner");
-      if (initial.modification_note) {
-        noteBanner.textContent = `Revised based on request: "${initial.modification_note}"`;
-        noteBanner.classList.remove("hidden");
+      document.getElementById("roadmap-empty").classList.add("hidden");
+      document.getElementById("roadmap-workspace").classList.remove("hidden");
+
+      const params = new URLSearchParams(window.location.search);
+      const paramId = params.get("id");
+      const initial =
+        roadmapsList.find((r) => r.id === paramId) ||
+        roadmapsList.find((r) => r.status === "active") ||
+        roadmapsList[0];
+
+      const versionSelect = document.getElementById("version-selector");
+      versionSelect.innerHTML = roadmapsList
+        .map(
+          (r) =>
+            `<option value="${escapeHtml(r.id)}">v${r.version} — ${escapeHtml(r.roadmap_json?.career_title || "Roadmap")} (${escapeHtml(r.status)})</option>`
+        )
+        .join("");
+      versionSelect.value = initial.id;
+
+      if (!versionSelect.dataset.bound) {
+        versionSelect.dataset.bound = "1";
+        versionSelect.addEventListener("change", async () => {
+          const target = roadmapsList.find((r) => r.id === versionSelect.value);
+          if (target) {
+            await loadSelectedRoadmap(target);
+          }
+        });
+      }
+
+      if (ws.progress && ws.progress.roadmap_id === initial.id) {
+        applyRoadmapView(initial, ws.progress.completed_milestone_ids || []);
       } else {
-        noteBanner.classList.add("hidden");
+        loadSelectedRoadmap(initial);
       }
-      completedSet = new Set(preloadedProg.completed_milestone_ids || []);
-      updateProgressBanner();
-      renderTimeline();
-      renderOverview();
-      renderSkills();
-      renderResourcesAndPrep();
-      refreshIcons();
-    } else {
-      await loadSelectedRoadmap(initial);
-    }
-  } catch (err) {
-    showToast(err.message || "Failed to load roadmap.", "error");
-  }
+    },
+  });
 
   // Tabs
   document.querySelectorAll("#roadmap-tabs .tab-btn").forEach((btn) => {

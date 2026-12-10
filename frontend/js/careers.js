@@ -1,5 +1,5 @@
-import { apiRequest } from "./api.js";
-import { escapeHtml, initAppShell, refreshIcons, showToast } from "./ui.js";
+import { apiRequest, fetchCareersCached, getCachedWorkspace } from "./api.js";
+import { escapeHtml, initAppShell, refreshIcons, renderShellChrome, showToast } from "./ui.js";
 
 let allCareers = [];
 let activeCategory = "All";
@@ -117,24 +117,11 @@ function renderCareers() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  // Check session quietly; Career Explorer works for both guests and authenticated users
-  try {
-    const res = await apiRequest("/api/auth/me");
-    if (res?.user) {
-      isAuthenticated = true;
-      const ctx = await initAppShell("careers", { requireProfile: false });
-      hasProfile = Boolean(ctx?.profile);
-    }
-  } catch {
-    isAuthenticated = false;
-  }
-
-  if (!isAuthenticated) {
-    document.getElementById("guest-nav").classList.remove("hidden");
-    document.getElementById("app-sidebar").classList.add("hidden");
-    document.getElementById("app-topbar").classList.add("hidden");
-    document.getElementById("app-main").style.marginLeft = "0";
-    document.getElementById("compare-shortcut-btn").classList.add("hidden");
+  const cachedWs = getCachedWorkspace();
+  if (cachedWs?.user) {
+    isAuthenticated = true;
+    hasProfile = Boolean(cachedWs.profile);
+    renderShellChrome("careers", cachedWs.user, cachedWs.profile);
   }
 
   const params = new URLSearchParams(window.location.search);
@@ -148,8 +135,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  const careersPromise = fetchCareersCached();
+  const authPromise = cachedWs?.user
+    ? initAppShell("careers", { requireProfile: false })
+    : apiRequest("/api/auth/me")
+        .then(async (res) => {
+          if (res?.user) {
+            isAuthenticated = true;
+            const ctx = await initAppShell("careers", { requireProfile: false });
+            hasProfile = Boolean(ctx?.profile);
+          }
+        })
+        .catch(() => {
+          isAuthenticated = false;
+        });
+
   try {
-    allCareers = await apiRequest("/api/careers");
+    allCareers = await careersPromise;
     renderCareers();
     if (initialCareer) {
       const match = allCareers.find((c) => c.id === initialCareer);
@@ -157,6 +159,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   } catch (err) {
     showToast(err.message || "Failed to load career catalog.", "error");
+  }
+
+  await authPromise;
+
+  if (!isAuthenticated) {
+    document.getElementById("guest-nav").classList.remove("hidden");
+    document.getElementById("app-sidebar").classList.add("hidden");
+    document.getElementById("app-topbar").classList.add("hidden");
+    document.getElementById("app-main").style.marginLeft = "0";
+    document.getElementById("compare-shortcut-btn").classList.add("hidden");
   }
 
   document.getElementById("career-search").addEventListener("input", (e) => {

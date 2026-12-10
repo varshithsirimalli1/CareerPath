@@ -1,4 +1,4 @@
-import { apiRequest } from "./api.js";
+import { apiRequest, fetchCareersCached } from "./api.js";
 import { escapeHtml, initAppShell, refreshIcons, setButtonLoading, showToast } from "./ui.js";
 
 function renderComparison(data) {
@@ -62,14 +62,19 @@ function renderComparison(data) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const ctx = await initAppShell("compare", { requireProfile: true });
-  if (!ctx) return;
-
   const selectA = document.getElementById("career-a");
   const selectB = document.getElementById("career-b");
 
-  try {
-    const careers = await apiRequest("/api/careers");
+  const shellPromise = initAppShell("compare", { requireProfile: true });
+  const careersPromise = fetchCareersCached().catch((err) => {
+    showToast(err.message || "Failed to load careers.", "error");
+    return [];
+  });
+
+  const [ctx, careers] = await Promise.all([shellPromise, careersPromise]);
+  if (!ctx) return;
+
+  if (careers.length > 0) {
     const opts = careers
       .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)} (${escapeHtml(c.category)})</option>`)
       .join("");
@@ -81,8 +86,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       selectA.value = py ? py.id : careers[0].id;
       selectB.value = jv ? jv.id : careers[1].id;
     }
-  } catch (err) {
-    showToast(err.message || "Failed to load careers.", "error");
   }
 
   document.getElementById("compare-form").addEventListener("submit", async (e) => {

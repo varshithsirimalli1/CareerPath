@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.config import ConfigurationError, get_settings
-from app.routers import ai, auth, careers, profile, progress, projects, roadmaps, system
+from app.routers import ai, auth, careers, profile, progress, projects, roadmaps, system, workspace
 
 logger = logging.getLogger(__name__)
 
@@ -116,6 +116,7 @@ def create_app() -> FastAPI:
     fastapi_app.include_router(roadmaps.router)
     fastapi_app.include_router(progress.router)
     fastapi_app.include_router(projects.router)
+    fastapi_app.include_router(workspace.router)
 
     return fastapi_app
 

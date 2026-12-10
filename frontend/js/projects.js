@@ -1,5 +1,5 @@
 import { apiRequest } from "./api.js";
-import { escapeHtml, initAppShell, refreshIcons, showToast } from "./ui.js";
+import { escapeHtml, initWorkspacePage, refreshIcons, showToast } from "./ui.js";
 
 let recommendedProjects = [];
 let savedProjects = [];
@@ -206,29 +206,17 @@ function renderProjects() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const shellPromise = initAppShell("projects", { requireProfile: false });
-  const roadmapsPromise = apiRequest("/api/roadmaps").catch(() => null);
-  const savedPromise = apiRequest("/api/projects").catch(() => null);
-
-  const ctx = await shellPromise;
-  if (!ctx) return;
-
-  try {
-    const [roadmaps, saved] = await Promise.all([
-      roadmapsPromise.then((r) => r ?? apiRequest("/api/roadmaps")),
-      savedPromise.then((s) => s ?? apiRequest("/api/projects")),
-    ]);
-    savedProjects = saved || [];
-    document.getElementById("saved-count").textContent = String(savedProjects.length);
-
-    const active = roadmaps.find((r) => r.status === "active") || roadmaps[0];
-    recommendedProjects = active?.roadmap_json?.projects || [];
-
-    populateTechFilter();
-    renderProjects();
-  } catch (err) {
-    showToast(err.message || "Failed to load projects.", "error");
-  }
+  await initWorkspacePage("projects", {
+    requireProfile: false,
+    onData: (ws) => {
+      savedProjects = ws.saved_projects || [];
+      document.getElementById("saved-count").textContent = String(savedProjects.length);
+      const active = (ws.roadmaps || []).find((r) => r.status === "active") || ws.roadmaps?.[0];
+      recommendedProjects = active?.roadmap_json?.projects || [];
+      populateTechFilter();
+      renderProjects();
+    },
+  });
 
   document.getElementById("proj-search").addEventListener("input", renderProjects);
   document.getElementById("proj-difficulty").addEventListener("change", renderProjects);
